@@ -164,7 +164,10 @@ export function useDashboard(fecha: string, funcionariosFiltro: string[]) {
           nombre: u.rusu_nombre,
           programadas: suyas.length,
           realizadas: hechas,
-          extrarutas: extrarutas.filter((v) => v.rvis_codusu === u.KEY_rusu_codusu).length,
+          // rvis_enter es el usuario (RE107); rvis_codusu es el territorio
+          // (107), que nunca coincidía y dejaba la columna siempre en 0.
+          extrarutas: extrarutas.filter((v) => v.rvis_enter?.trim() === u.KEY_rusu_codusu)
+            .length,
           efectividad: suyas.length ? Math.round((hechas / suyas.length) * 100) : 0,
           enLinea: equipo ? equipo.enLinea : null,
           ultimaConexion: equipo?.ultimaConexion ?? "",
