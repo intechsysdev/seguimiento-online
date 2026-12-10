@@ -253,3 +253,41 @@ export interface ParamE {
   ParamType: string;
   ParamValue: string;
 }
+
+/** Parametros por compania que baja la app movil (SettingsCompanyController). */
+export interface SettingAdminDto {
+  IdConfig: number;
+  ConfigName: string;
+  /** Nulo en las privadas (CLAUDE..., MCP...): su valor nunca sale del servidor. */
+  Value: string | null;
+  EsPrivada: boolean;
+  TieneValor: boolean;
+  /** Falso si esta desactivada en el catalogo (comun a todas las companias). */
+  Activa: boolean;
+}
+
+export interface ServidorCompaniaDto {
+  Ambiente: string;
+  IDCompanyTenant: string;
+  Url: string | null;
+  Usuario: string | null;
+}
+
+export interface SettingsCompaniaDto {
+  Compania: string;
+  Variables: SettingAdminDto[];
+  Servidores: ServidorCompaniaDto[];
+}
+
+export interface SettingCatalogoDto {
+  IdConfig: number;
+  ConfigName: string;
+  Activa: boolean;
+}
+
+export interface GuardarSettingDto {
+  Compania: string;
+  IdConfig?: number;
+  ConfigName?: string;
+  Value: string;
+}

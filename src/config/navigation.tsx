@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   IconBox,
   IconBuilding,
+  IconClipboard,
   IconResumen,
   IconEfectuadas,
   IconDetalle,
@@ -64,6 +65,7 @@ export const NAVEGACION: NavEntrada[] = [
       { label: "Permisos / Roles", to: "/seguridad/permisos", icon: <IconShield /> },
       { label: "Roles", to: "/seguridad/roles", icon: <IconShield /> },
       { label: "Configuración APIs", to: "/administracion/apis", icon: <IconTools /> },
+      { label: "Parámetros de la app", to: "/administracion/parametros", icon: <IconClipboard /> },
       { label: "Perfiles", to: "/administracion/perfiles", icon: <IconIdCard /> },
       { label: "Auditoría", to: "/administracion/auditoria", icon: <IconHistory /> },
     ],

@@ -27,6 +27,7 @@ import { RolesPage } from "./pages/seguridad/RolesPage";
 import { ApisPage } from "./pages/administracion/ApisPage";
 import { PerfilesPage } from "./pages/administracion/PerfilesPage";
 import { AuditoriaPage } from "./pages/administracion/AuditoriaPage";
+import { ParametrosPage } from "./pages/administracion/ParametrosPage";
 import { ClientesPage } from "./pages/clientes/ClientesPage";
 import { CatalogoPage } from "./pages/productos/CatalogoPage";
 import { LineasPage } from "./pages/productos/LineasPage";
@@ -95,6 +96,7 @@ function App() {
             <Route path="/seguridad/permisos" element={<PermisosPage />} />
             <Route path="/seguridad/roles" element={<RolesPage />} />
             <Route path="/administracion/apis" element={<ApisPage />} />
+            <Route path="/administracion/parametros" element={<ParametrosPage />} />
             <Route path="/administracion/perfiles" element={<PerfilesPage />} />
             <Route
               path="/administracion/auditoria"
