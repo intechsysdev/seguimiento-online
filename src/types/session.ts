@@ -1,3 +1,4 @@
+import type { Ambiente } from "../utils/ambientes";
 import type { ModuleRoleDto, PermissionDto, TenantDto } from "./seguridad";
 
 /**
@@ -15,11 +16,9 @@ export interface Session {
   modules: ModuleRoleDto[];
   /** Companias a las que tiene acceso el usuario. */
   tenants: TenantDto[];
-  /** IDCompanyTenant de la compania activa. */
+  /** Codigo de la compania activa, siempre el real (RE), aunque se este en pruebas. */
   tenantActual: string;
+  /** A que servidor de la compania se consulta. */
+  ambiente: Ambiente;
   expireDate: string | null;
-}
-
-export function tenantActivo(session: Session): TenantDto | undefined {
-  return session.tenants.find((t) => t.IDCompanyTenant === session.tenantActual);
 }

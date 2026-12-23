@@ -257,6 +257,13 @@
   flex-direction: column;
 }
 
+/* Barra superior y aviso de pruebas: se quedan fijos juntos. */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -264,9 +271,6 @@
   padding: var(--space-3) var(--space-5);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
 }
 
 .abrirMenu {
@@ -305,6 +309,63 @@
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-soft);
   outline: none;
+}
+
+.ambiente {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+}
+
+.ambienteBtn {
+  border: none;
+  background: none;
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.ambienteBtn:hover {
+  color: var(--color-ink);
+}
+
+.ambienteBtn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.ambienteActivo,
+.ambienteActivo:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.ambientePruebas,
+.ambientePruebas:hover {
+  background: var(--color-warning);
+  color: var(--color-surface);
+}
+
+.franjaPruebas {
+  padding: 0.4rem var(--space-5);
+  background: var(--color-warning-soft);
+  border-bottom: 2px solid var(--color-warning);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.franjaPruebas strong {
+  letter-spacing: 0.08em;
+  margin-right: var(--space-2);
 }
 
 .acciones {
@@ -393,5 +454,31 @@
     display: block;
     padding: var(--space-4);
     border-top: 1px solid var(--color-border);
+  }
+}
+
+/* En pantallas angostas el ambiente baja a su propia linea. */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .tenant {
+    flex: 1;
+  }
+
+  .tenantLabel {
+    display: none;
+  }
+
+  .ambiente {
+    order: 1;
+    width: 100%;
+  }
+
+  .ambienteBtn {
+    flex: 1;
+    padding: 0.45rem 0.6rem;
   }
 }

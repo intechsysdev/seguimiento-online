@@ -24,7 +24,7 @@ const MAX_BYTES = 800 * 1024;
  * usuario, sus perfiles y sus compañías, que no se veían en ningún sitio.
  */
 export function PerfilPage() {
-  const { session, tenant } = useAuth();
+  const { session, tenant, companias } = useAuth();
   const email = session?.username ?? "";
 
   const usuario = useApi(
@@ -256,12 +256,13 @@ export function PerfilPage() {
           )}
 
           <p className={estilos.subtitulo}>Compañías</p>
-          {session?.tenants.length ? (
+          {session && companias.length ? (
             <ul className={estilos.chips}>
-              {session.tenants.map((t) => (
-                <li key={t.IDTenant} className={t.IDCompanyTenant === session.tenantActual ? estilos.chipActivo : undefined}>
-                  {t.NameCompanyTenant}
-                  {t.IDCompanyTenant === session.tenantActual ? " · activa" : ""}
+              {companias.map((c) => (
+                <li key={c.codigo} className={c.codigo === session.tenantActual ? estilos.chipActivo : undefined}>
+                  {c.nombre}
+                  {c.pruebas ? (c.produccion ? " · con pruebas" : " · solo pruebas") : ""}
+                  {c.codigo === session.tenantActual ? " · activa" : ""}
                 </li>
               ))}
             </ul>

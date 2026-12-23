@@ -14,6 +14,16 @@ import { limpiarFotos } from "../services/fotosUsuarios";
 import { tenantService } from "../services/tenantService";
 import type { TenantDto } from "../types/seguridad";
 import type { Session } from "../types/session";
+import {
+  agruparCompanias,
+  ambienteDisponible,
+  buscarCompania,
+  codigoDeCompania,
+  esCodigoDePruebas,
+  tenantDeAmbiente,
+  type Ambiente,
+  type CompaniaAsignada,
+} from "../utils/ambientes";
 
 const STORAGE_KEY = "seguimiento.session";
 
@@ -55,7 +65,12 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => void;
   cambiarTenant: (idCompanyTenant: string) => void;
-  /** Compania activa, con la URL y credenciales de su API. */
+  /** Pasa la compania activa a otro ambiente, si el usuario lo tiene asignado. */
+  cambiarAmbiente: (ambiente: Ambiente) => void;
+  /** Companias del usuario, cada una con su servidor de produccion y de pruebas. */
+  companias: CompaniaAsignada[];
+  ambiente: Ambiente;
+  /** Compania activa, con la URL y credenciales de su API en el ambiente elegido. */
   tenant: TenantDto | undefined;
   /** Equivale a `modules.Any(x => x.ModuleName == nombre)` del _Layout. */
   tieneModulo: (nombre: string) => boolean;
@@ -105,7 +120,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getListByUser(persisted.userId)
       .then((tenants) => {
         if (cancelado) return;
-        setSession({ ...persisted, tenants: tenants ?? [] });
+        // Al recargar se conserva el ambiente: volver solo a produccion haria
+        // que alguien siguiera probando sobre datos reales sin notarlo.
+        const compania = buscarCompania(agruparCompanias(tenants ?? []), persisted.tenantActual);
+        const pedido =
+          persisted.ambiente ??
+          (esCodigoDePruebas(persisted.tenantActual) ? "pruebas" : "produccion");
+        setSession({
+          ...persisted,
+          tenants: tenants ?? [],
+          tenantActual: compania?.codigo ?? persisted.tenantActual,
+          ambiente: ambienteDisponible(compania, pedido),
+        });
       })
       .catch(() => {
         if (!cancelado) sessionStorage.removeItem(STORAGE_KEY);
@@ -149,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const porDefecto = tenants.find((t) => t.DefaultTenant) ?? tenants[0];
+    const compania = buscarCompania(agruparCompanias(tenants), porDefecto.IDCompanyTenant);
 
     const nueva: Session = {
       username: email,
@@ -159,7 +186,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       permissions: respuesta.Permissions ?? [],
       modules: respuesta.Modules ?? [],
       tenants,
-      tenantActual: porDefecto.IDCompanyTenant,
+      tenantActual: compania?.codigo ?? codigoDeCompania(porDefecto.IDCompanyTenant),
+      // Siempre se entra a produccion, salvo que solo tenga asignadas las pruebas.
+      ambiente: ambienteDisponible(compania),
       expireDate: respuesta.ExpireDate,
     };
 
@@ -171,8 +200,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const cambiarTenant = useCallback((idCompanyTenant: string) => {
     setSession((actual) => {
       if (!actual) return actual;
-      if (!actual.tenants.some((t) => t.IDCompanyTenant === idCompanyTenant)) return actual;
-      const siguiente = { ...actual, tenantActual: idCompanyTenant };
+      const compania = buscarCompania(agruparCompanias(actual.tenants), idCompanyTenant);
+      if (!compania) return actual;
+      const siguiente = {
+        ...actual,
+        tenantActual: compania.codigo,
+        ambiente: ambienteDisponible(compania),
+      };
+      persist(siguiente);
+      return siguiente;
+    });
+  }, []);
+
+  const cambiarAmbiente = useCallback((ambiente: Ambiente) => {
+    setSession((actual) => {
+      if (!actual) return actual;
+      const compania = buscarCompania(agruparCompanias(actual.tenants), actual.tenantActual);
+      if (!compania?.[ambiente]) return actual;
+      const siguiente = { ...actual, ambiente };
       persist(siguiente);
       return siguiente;
     });
@@ -180,20 +225,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(() => {
     const permisos = session?.permissions ?? [];
+    const companias = agruparCompanias(session?.tenants ?? []);
+    const ambiente = session?.ambiente ?? "produccion";
     return {
       session,
       cargando,
       login,
       logout,
       cambiarTenant,
-      tenant: session?.tenants.find((t) => t.IDCompanyTenant === session.tenantActual),
+      cambiarAmbiente,
+      companias,
+      ambiente,
+      tenant: session
+        ? tenantDeAmbiente(buscarCompania(companias, session.tenantActual), ambiente)
+        : undefined,
       tieneModulo: (nombre) => session?.modules.some((m) => m.ModuleName === nombre) ?? false,
       puedeLeer: (modulo) =>
         permisos.some((p) => p.ModuleName === modulo && p.CanRead),
       puedeEscribir: (modulo) =>
         permisos.some((p) => p.ModuleName === modulo && p.CanWrite),
     };
-  }, [session, cargando, login, logout, cambiarTenant]);
+  }, [session, cargando, login, logout, cambiarTenant, cambiarAmbiente]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

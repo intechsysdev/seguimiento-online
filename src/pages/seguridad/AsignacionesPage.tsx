@@ -11,6 +11,7 @@ import { tenantService } from "../../services/tenantService";
 import { usuariosService } from "../../services/usuariosService";
 import { usuariosEvaService } from "../../services/eva/usuariosEvaService";
 import { useAuth } from "../../store/AuthContext";
+import { agruparCompanias, buscarCompania, tenantDeAmbiente } from "../../utils/ambientes";
 import type { MobRusuario } from "../../types/eva";
 import inputs from "../../components/ui/inputs.module.css";
 import formularios from "./Formularios.module.css";
@@ -22,7 +23,7 @@ import formularios from "./Formularios.module.css";
  * porque comparten los mismos dos filtros: usuario y compañía.
  */
 export function AsignacionesPage() {
-  const { session, tenants } = useDatosSesion();
+  const { session, companias, ambiente } = useAuth();
   const [params, setParams] = useSearchParams();
 
   const usuarios = useApi(() => usuariosService.getList());
@@ -35,22 +36,32 @@ export function AsignacionesPage() {
     [userId],
   );
 
+  /** Sin repetir la de pruebas: las asignaciones son por compañía, no por ambiente. */
+  const opciones = useMemo(
+    () => agruparCompanias(companiasUsuario.datos ?? []),
+    [companiasUsuario.datos],
+  );
+
   const [cmpy, setCmpy] = useState("");
 
   useEffect(() => {
-    const lista = companiasUsuario.datos;
-    if (!lista?.length) return;
-    setCmpy((actual) =>
-      lista.some((t) => t.IDCompanyTenant === actual) ? actual : lista[0].IDCompanyTenant,
-    );
-  }, [companiasUsuario.datos]);
+    if (!opciones.length) return;
+    setCmpy((actual) => (opciones.some((c) => c.codigo === actual) ? actual : opciones[0].codigo));
+  }, [opciones]);
 
-  /** Credenciales del API de la compañía elegida en el filtro. */
+  /**
+   * Credenciales del API de la compañía elegida en el filtro. Van primero las de
+   * quien consulta: el otro usuario puede no tener asignado el ambiente activo.
+   */
   const tenantElegido = useMemo(
     () =>
-      companiasUsuario.datos?.find((t) => t.IDCompanyTenant === cmpy) ??
-      tenants.find((t) => t.IDCompanyTenant === cmpy),
-    [companiasUsuario.datos, tenants, cmpy],
+      cmpy
+        ? tenantDeAmbiente(
+            buscarCompania(companias, cmpy) ?? buscarCompania(opciones, cmpy),
+            ambiente,
+          )
+        : undefined,
+    [companias, opciones, cmpy, ambiente],
   );
 
   const usuariosEva = useApi(
@@ -218,9 +229,9 @@ export function AsignacionesPage() {
               setSeleccionados([]);
             }}
           >
-            {companiasUsuario.datos?.map((t) => (
-              <option key={t.IDTenant} value={t.IDCompanyTenant}>
-                {t.NameCompanyTenant}
+            {opciones.map((c) => (
+              <option key={c.codigo} value={c.codigo}>
+                {c.nombre}
               </option>
             ))}
           </select>
@@ -264,9 +275,4 @@ export function AsignacionesPage() {
       />
     </>
   );
-}
-
-function useDatosSesion() {
-  const { session } = useAuth();
-  return { session, tenants: session?.tenants ?? [] };
 }

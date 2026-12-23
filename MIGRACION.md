@@ -123,6 +123,19 @@ zona horaria, las horas del recorrido GPS pueden diferir del MVC.
 - **Filtros**: la consulta corre al pulsar "Buscar" (antes era un submit que
   recargaba la página); "Limpiar" vuelve al filtro por defecto.
 
+## Ambientes: producción y pruebas
+
+`RE` y `RE_TEST` son dos filas de Tenants pero una sola compañía. El portal las
+une (`utils/ambientes.ts`): `_TEST` solo aporta la URL y las credenciales, y el
+código que se envía a los API es siempre el real (`RE`).
+
+- Ve el control Producción/Pruebas quien tenga asignada la fila `_TEST`.
+- Al iniciar sesión o cambiar de compañía se entra a Producción; al recargar la
+  página se conserva el ambiente.
+- Usuarios, permisos, asignaciones y parámetros viven en Seguridad y son comunes
+  a los dos ambientes.
+- El asistente se oculta en Pruebas: Seguridad lo conecta con producción.
+
 ## Convenciones
 
 - Los tipos conservan los nombres del API .NET (`PascalCase`, prefijos `KEY_`)
