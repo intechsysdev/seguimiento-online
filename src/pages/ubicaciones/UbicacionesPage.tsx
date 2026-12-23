@@ -87,17 +87,10 @@ export function UbicacionesPage() {
     filtro.regiones.length > 0 || filtro.perfiles.length > 0 || filtro.vendedores.length > 0;
 
   const ubicaciones = useApi<FilaUbicacion[]>(async () => {
-    if (!hayFiltro || !mobi.config || !mobi.token || vendedoresFiltrados.length === 0) return [];
+    if (!hayFiltro || !mobi.disponible || vendedoresFiltrados.length === 0) return [];
 
-    // Filtro de MobiControl: "DeviceName%3Acod%2C" por cada vendedor.
-    const filtroDispositivos = vendedoresFiltrados
-      .map((u) => `DeviceName%3A${u.KEY_rusu_codusu}%2C`)
-      .join("");
-
-    const dispositivos = await mobicontrolService.getAllDevices(
-      mobi.config,
-      filtroDispositivos,
-      mobi.token,
+    const dispositivos = await mobicontrolService.getDevices(
+      vendedoresFiltrados.map((u) => u.KEY_rusu_codusu),
     );
 
     const nombrePerfil = (codper: string) =>
@@ -106,12 +99,10 @@ export function UbicacionesPage() {
     const filas = await Promise.all(
       (dispositivos ?? []).map(async (dispositivo) => {
         // El controller pedia "Locate" antes de leer la ultima posicion.
-        await mobicontrolService
-          .updateLocate(mobi.config!, dispositivo.DeviceId, mobi.token)
-          .catch(() => undefined);
+        await mobicontrolService.updateLocate(dispositivo.DeviceId).catch(() => undefined);
 
         const ultima = await mobicontrolService
-          .getLastLocationByDeviceId(mobi.config!, dispositivo.DeviceId, mobi.token)
+          .getLastLocationByDeviceId(dispositivo.DeviceId)
           .catch(() => null);
 
         const vendedor = usuarios.find((u) => u.KEY_rusu_codusu === dispositivo.DeviceName);
@@ -135,7 +126,7 @@ export function UbicacionesPage() {
     if (filtro.enLinea && !filtro.desconectados) return filas.filter((f) => f.enLinea);
     if (!filtro.enLinea && filtro.desconectados) return filas.filter((f) => !f.enLinea);
     return filas;
-  }, [hayFiltro, mobi.config?.IDApplicationConfig, mobi.token, vendedoresFiltrados, filtro, perfiles.datos]);
+  }, [hayFiltro, mobi.disponible, vendedoresFiltrados, filtro, perfiles.datos]);
 
   /* Cada fila es un equipo, asi que el marcador va con el icono Dispositivo y
      el estado en color: azul en linea, rojo desconectado. */

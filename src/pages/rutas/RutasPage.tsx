@@ -203,16 +203,14 @@ export function RutasPage() {
 
     // Traza GPS del dia: se pide un dispositivo por vendedor.
     const recorrido: { lat: number; lng: number }[] = [];
-    if (mobi.config && mobi.token) {
+    if (mobi.disponible) {
       for (const codusu of filtro.vendedores) {
-        const dispositivos = await mobicontrolService
-          .getDevices(mobi.config, codusu, mobi.token)
-          .catch(() => []);
+        const dispositivos = await mobicontrolService.getDevices([codusu]).catch(() => []);
         const dispositivo = dispositivos?.[0];
         if (!dispositivo) continue;
 
         const puntos = await mobicontrolService
-          .getLocations(mobi.config, dispositivo.DeviceId, filtro.fecha, filtro.fecha, mobi.token)
+          .getLocations(dispositivo.DeviceId, filtro.fecha, filtro.fecha)
           .catch(() => []);
 
         (puntos ?? [])
@@ -230,8 +228,7 @@ export function RutasPage() {
     hayVendedores,
     usuarios,
     distanciaBase.datos,
-    mobi.config?.IDApplicationConfig,
-    mobi.token,
+    mobi.disponible,
   ]);
 
   /**

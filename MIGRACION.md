@@ -85,20 +85,17 @@ Afecta a: recuperar contraseña y alta de usuario.
 
 ### 3. MobiControl (SOTI)
 
-Visitas, Ubicaciones y Rutas obtienen el rastreo GPS de MobiControl. El token se
-pide con usuario/clave/APIKey de la configuración "MobiControl", y el mapa usa
-la API key de "GoogleMaps", ambas leídas del API de Seguridad
-(`ApplicationConfig/GetValueByName`).
+Dashboard, Visitas, Ubicaciones y Rutas obtienen el rastreo GPS de MobiControl,
+que **no expone CORS**. Por eso el SPA no lo llama directo: pasa por el API de
+Seguridad (`api/v1/MobiControl`, `MobiControlController`), que lee la
+configuración "MobiControl", pide el token y lo reutiliza mientras esté vigente.
 
-Decisión tomada: **el SPA sigue el mismo patrón del proyecto** — lee esas
-configuraciones del API de Seguridad y llama MobiControl directamente
-(`services/mobicontrolService.ts`, `hooks/useAppConfig.ts`). Consecuencias a
-tener presentes:
+- Ni las credenciales ni el token llegan al navegador.
+- El servidor de Seguridad debe poder salir hacia la URL de MobiControl.
+- Seguridad.API se publica antes que el SPA; con la versión anterior del API las
+  pantallas cargan, pero sin datos de MobiControl.
 
-- Las credenciales de administración de la flota viajan al navegador y quedan
-  accesibles a cualquier usuario autenticado del SPA.
-- En producción MobiControl debe aceptar el origen del SPA (CORS); en desarrollo
-  pasa por el proxy dinámico.
+La API key de "GoogleMaps" sí se sigue leyendo con `ApplicationConfig/GetValueByName`.
 
 ### 4. "Guardar consulta" (SegOnline)
 

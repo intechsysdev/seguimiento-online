@@ -86,17 +86,14 @@ export function useDashboard(fecha: string, funcionariosFiltro: string[]) {
 
   /** Estado de los equipos: quien esta en linea y su ultima posicion. */
   const dispositivos = useApi(async () => {
-    if (!mobi.config || !mobi.token || codigos.length === 0) return [];
+    if (!mobi.disponible || codigos.length === 0) return [];
 
-    const filtro = codigos.map((c) => `DeviceName%3A${c}%2C`).join("");
-    const lista = await mobicontrolService
-      .getAllDevices(mobi.config, filtro, mobi.token)
-      .catch(() => []);
+    const lista = await mobicontrolService.getDevices(codigos).catch(() => []);
 
     return await Promise.all(
       (lista ?? []).map(async (d) => {
         const ultima = await mobicontrolService
-          .getLastLocationByDeviceId(mobi.config!, d.DeviceId, mobi.token)
+          .getLastLocationByDeviceId(d.DeviceId)
           .catch(() => null);
         return {
           codusu: d.DeviceName,
@@ -107,7 +104,7 @@ export function useDashboard(fecha: string, funcionariosFiltro: string[]) {
         };
       }),
     );
-  }, [mobi.config?.IDApplicationConfig, mobi.token, codigos]);
+  }, [mobi.disponible, codigos]);
 
   /** Cobertura de cartera del mes: clientes asignados vs. clientes visitados. */
   const cobertura = useApi(async () => {

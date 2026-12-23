@@ -1,16 +1,5 @@
-/** Tipos de MobiControl (SOTI), migrados de Models/MobiControl. */
-
-export interface ResponseToken {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  refresh_token: string;
-}
-
-export interface DeviceE {
-  DeviceId: string;
-  DeviceName: string;
-}
+/** Tipos de MobiControl (SOTI), migrados de Models/MobiControl.
+ * Son los campos que entrega MobiControlController en el API de Seguridad. */
 
 export interface DeviceInformationE {
   DeviceId: string;
@@ -29,13 +18,11 @@ export interface DeviceLastLocationE {
 }
 
 export interface LocationE {
-  type: string;
   Latitude: number;
   Longitude: number;
   Altitude: number;
   Speed: number;
   Heading: number;
-  Kind: string;
   DeviceId: string;
   Timestamp: string;
 }

@@ -1,5 +1,5 @@
 /**
- * Destinos con URL dinamica (API por compañía, MobiControl).
+ * Destinos con URL dinamica (API por compañía).
  *
  * Ninguno de esos hosts expone CORS para el origen del SPA, y su URL sale de
  * base de datos, asi que no se pueden declarar como proxy estatico en Vite.

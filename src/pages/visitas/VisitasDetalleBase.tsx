@@ -224,23 +224,23 @@ export function VisitasDetalleBase({ modo, titulo, descripcion }: Props) {
   /** Recorrido GPS: solo tiene sentido con un vendedor concreto. */
   const recorrido = useApi(async () => {
     // La traza GPS es de un dispositivo: solo aplica con un funcionario.
-    if (filtro.funcionarios.length !== 1 || !mobi.config || !mobi.token) return [];
+    if (filtro.funcionarios.length !== 1 || !mobi.disponible) return [];
 
     const dispositivos = await mobicontrolService
-      .getDevices(mobi.config, filtro.funcionarios[0], mobi.token)
+      .getDevices([filtro.funcionarios[0]])
       .catch(() => []);
     const dispositivo = dispositivos?.[0];
     if (!dispositivo) return [];
 
     const puntos = await mobicontrolService
-      .getLocations(mobi.config, dispositivo.DeviceId, filtro.fecIni, filtro.fecFin, mobi.token)
+      .getLocations(dispositivo.DeviceId, filtro.fecIni, filtro.fecFin)
       .catch(() => []);
 
     return (puntos ?? [])
       .slice()
       .sort((a, b) => a.Timestamp.localeCompare(b.Timestamp))
       .map((p) => ({ lat: Number(p.Latitude), lng: Number(p.Longitude) }));
-  }, [filtro.funcionarios, filtro.fecIni, filtro.fecFin, mobi.config?.IDApplicationConfig, mobi.token]);
+  }, [filtro.funcionarios, filtro.fecIni, filtro.fecFin, mobi.disponible]);
 
   /**
    * En el DTO agrupado el cliente viene en `rvis_cust`, no en `rctt_cust`
